@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="Raw.fs"/>          <!-- RawValue, RawObjects, DbusChange, applyChange -->
+        <Compile Include="Jobs.fs" />
+        <Compile Include="ToDevices.fs"/>    <!-- RawObjects -> Disk list, Capabilities -->
+        <Compile Include="Ports.fs"/>        <!-- IUDisksClient -->
+        <Compile Include="Model.fs"/>        <!-- Phase, Model, Msg, Effect -->
+        <Compile Include="Update.fs"/>       <!-- init, update -->
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MUsbFormat.Domain\MUsbFormat.Domain.fsproj"/>
+    </ItemGroup>
+
+</Project>

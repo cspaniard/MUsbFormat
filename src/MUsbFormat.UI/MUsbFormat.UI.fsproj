@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="Texts.fs" />
+        <Compile Include="Components.fs"/>   <!-- piezas pequeñas reutilizables -->
+        <Compile Include="View.fs"/>         <!-- view : Model -> Dispatch -> IView -->
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MUsbFormat.Core\MUsbFormat.Core.fsproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.FuncUI" Version="2.0.0"/>
+    </ItemGroup>
+
+</Project>

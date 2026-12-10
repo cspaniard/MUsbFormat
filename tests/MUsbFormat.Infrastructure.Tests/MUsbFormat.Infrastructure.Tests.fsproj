@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="6.0.4"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+        <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
+        <PackageReference Include="xunit" Version="2.9.3"/>
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4"/>
+        <PackageReference Include="Unquote" Version="7.0.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Include="DbusConvertTests.fs" />
+      <Compile Include="ErrorMapTests.fs" />
+      <Compile Include="UDisksCallsTests.fs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\MUsbFormat.Core\MUsbFormat.Core.fsproj" />
+      <ProjectReference Include="..\..\src\MUsbFormat.Infrastructure\MUsbFormat.Infrastructure.fsproj" />
+    </ItemGroup>
+</Project>

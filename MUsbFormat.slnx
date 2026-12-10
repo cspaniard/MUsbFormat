@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MUsbFormat.App/MUsbFormat.App.fsproj" />
+    <Project Path="src/MUsbFormat.Core/MUsbFormat.Core.fsproj" />
+    <Project Path="src/MUsbFormat.Domain/MUsbFormat.Domain.fsproj" />
+    <Project Path="src/MUsbFormat.Infrastructure/MUsbFormat.Infrastructure.fsproj" />
+    <Project Path="src/MUsbFormat.UI/MUsbFormat.UI.fsproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MUsbFormat.Core.Tests/MUsbFormat.Core.Tests.fsproj" />
+    <Project Path="tests/MUsbFormat.Domain.Tests/MUsbFormat.Domain.Tests.fsproj" />
+    <Project Path="tests/MUsbFormat.Infrastructure.Tests/MUsbFormat.Infrastructure.Tests.fsproj" />
+    <Project Path="tests/MUsbFormat.UI.Tests/MUsbFormat.UI.Tests.fsproj" />
+  </Folder>
+</Solution>

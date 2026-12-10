@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="Interpreter.fs"/>            <!-- Effect -> Cmd<Msg> -->
+        <Compile Include="Subscriptions.fs"/>
+        <Compile Include="DebugView.fs"/>
+        <Compile Include="MainWindow.fs"/>             <!-- HostWindow + programa Elmish -->
+        <Compile Include="App.fs"/>                    <!-- Application: tema y arranque -->
+        <Compile Include="Main.fs"/>                   <!-- main: cliente real + AppBuilder -->
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MUsbFormat.Infrastructure\MUsbFormat.Infrastructure.fsproj"/>
+        <ProjectReference Include="..\MUsbFormat.UI\MUsbFormat.UI.fsproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Desktop" Version="12.2.0"/>
+        <PackageReference Include="Avalonia.FuncUI" Version="2.0.0"/>
+        <PackageReference Include="Avalonia.FuncUI.Elmish" Version="2.0.0"/>
+        <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0"/>
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="Primitives.fs"/>    <!-- Bytes, BlockId, DriveId, FsKind, TableType, EraseMode -->
+        <Compile Include="Label.fs"/>         <!-- LabelError, Label, FsSpec -->
+        <Compile Include="Disk.fs"/>          <!-- FsInfo, Partition, Contents, Bus, Disk -->
+        <Compile Include="Eligibility.fs"/>   <!-- Ineligible, FormattableDisk -->
+        <Compile Include="Request.fs"/>       <!-- Capabilities, RequestError, FormatRequest -->
+        <Compile Include="Plan.fs"/>          <!-- Step, Plan, Planner, revalidate -->
+        <Compile Include="Errors.fs"/>        <!-- StepError, FormatError -->
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="FsToolkit.ErrorHandling" Version="5.2.0" />
+    </ItemGroup>
+
+</Project>

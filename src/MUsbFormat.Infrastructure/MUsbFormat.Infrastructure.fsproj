@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="DbusConvert.fs"/>  <!-- variants D-Bus -> RawValue -->
+        <Compile Include="UDisksBus.fs" />
+        <Compile Include="ErrorMap.fs"/>     <!-- excepciones D-Bus -> StepError -->
+        <Compile Include="UDisksClient.fs"/> <!-- implementa IUDisksClient -->
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MUsbFormat.Core\MUsbFormat.Core.fsproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2"/>
+    </ItemGroup>
+
+</Project>
