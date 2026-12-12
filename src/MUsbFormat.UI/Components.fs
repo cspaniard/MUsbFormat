@@ -130,21 +130,29 @@ module Components =
         ]
 
     let choice (text: string) (enabled: bool) (value: 'a) : Choice<'a> =
-        { ChoiceText = text; ChoiceEnabled = enabled; ChoiceValue = value }
+
+        {
+            ChoiceText = text
+            ChoiceEnabled = enabled
+            ChoiceValue = value
+        } : Choice<'a>
 
     // Cada item lleva su valor en Tag: la eleccion no se resuelve por posicion, y un evento
     // sin item (el control se vacia al cambiar la lista) se ignora: deseleccionar no es una accion del usuario.
-    let choiceBox<'a when 'a: equality>
-        (placeholder: string)
-        (enabled: bool)
-        (choices: Choice<'a> list)
-        (selected: 'a option)
-        (onPick: 'a -> unit)
+    let choiceBox<'a when 'a: equality> (placeholder: string) (enabled: bool) (choices: Choice<'a> list)
+                                        (selected: 'a option) (onPick: 'a -> unit)
         : IView =
+
         let index =
             selected
             |> Option.bind (fun value -> choices |> List.tryFindIndex (fun c -> c.ChoiceValue = value))
             |> Option.defaultValue -1
+
+        // Clave derivada de las opciones: si cambia la lista, se recrea el control
+        let key =
+            choices
+            |> List.map (fun c -> $"{c.ChoiceText}|{c.ChoiceEnabled}")
+            |> String.concat "\n"
 
         let onItem (item: obj) : unit =
             match item with
@@ -154,7 +162,7 @@ module Components =
                 | _ -> ()
             | _ -> ()
 
-        ComboBox.create [
+        (ComboBox.create [
             ComboBox.placeholderText placeholder
             ComboBox.isEnabled enabled
             ComboBox.horizontalAlignment HorizontalAlignment.Stretch
@@ -169,3 +177,4 @@ module Components =
             ComboBox.selectedIndex index
             ComboBox.onSelectedItemChanged onItem
         ]
+        |> View.withKey key) :> IView
