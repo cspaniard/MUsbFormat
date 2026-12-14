@@ -45,9 +45,11 @@ module RequestTypes =
                 then Ok ()
                 else Error [ UnsupportedFs fsKind ]
 
-            let checkAndBuildLabel =
+            let _createLabel (fsKind: FsKind) (rawLabel: string) : Result<Label,RequestError list> =
                 Label.create fsKind rawLabel
                 |> Result.mapError (fun errors -> [ InvalidLabel errors ])
+
+            let createLabel = _createLabel fsKind
 
             let checkMbr =
                 match layout with
@@ -61,7 +63,7 @@ module RequestTypes =
 
             validation {
                 let! _ = checkSupported
-                and! label = checkAndBuildLabel
+                and! label = createLabel rawLabel
                 and! _ = checkMbr
                 and! _ = checkFat32
 
