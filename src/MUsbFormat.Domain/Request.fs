@@ -33,39 +33,38 @@ module RequestTypes =
 
     module FormatRequest =
 
-        let private limit: Bytes = Bytes.tib 2UL
+        let private mbrLimit: Bytes = Bytes.tib 2UL
+        let private fat32Limit: Bytes = Bytes.tib 2UL
 
         let create (capabilities: Capabilities) (target: FormattableDisk) (fsKind: FsKind) (rawLabel: string)
             (layout: Layout) (eraseMode: EraseMode) : Result<FormatRequest, RequestError list> =
 
             let targetSize = (FormattableDisk.disk target).Identity.Size
 
-            let checkSupported =
+            let checkedSupported =
                 if Capabilities.supports fsKind capabilities
                 then Ok ()
                 else Error [ UnsupportedFs fsKind ]
 
-            let _createLabel (fsKind: FsKind) (rawLabel: string) : Result<Label,RequestError list> =
+            let checkedLabel =
                 Label.create fsKind rawLabel
                 |> Result.mapError (fun errors -> [ InvalidLabel errors ])
 
-            let createLabel = _createLabel fsKind
-
-            let checkMbr =
+            let checkedMbr =
                 match layout with
-                | PartitionTable Mbr when targetSize > limit -> Error [ MbrLimitExceeded targetSize ]
+                | PartitionTable Mbr when targetSize > mbrLimit -> Error [ MbrLimitExceeded targetSize ]
                 | _ -> Ok ()
 
-            let checkFat32 =
-                if fsKind = Fat32 && targetSize > limit
+            let checkedFat32 =
+                if fsKind = Fat32 && targetSize > fat32Limit
                 then Error [ Fat32LimitExceeded targetSize ]
                 else Ok ()
 
             validation {
-                let! _ = checkSupported
-                and! label = createLabel rawLabel
-                and! _ = checkMbr
-                and! _ = checkFat32
+                let! _ = checkedSupported
+                and! label = checkedLabel
+                and! _ = checkedMbr
+                and! _ = checkedFat32
 
                 return {
                     Target = target
