@@ -8,6 +8,7 @@ type Ineligible =
     | WriteProtected
     | NotPenDrive
     | NoMedia
+    | ZeroSize
 
 [<AutoOpen>]
 module EligibilityTypes =
@@ -56,6 +57,7 @@ module EligibilityTypes =
                     |> List.map ProtectedMount
                 fun disk -> if disk.ReadOnly then [ WriteProtected ] else []
                 fun disk -> if disk.MediaAvailable then [] else [ NoMedia ]
+                fun disk -> if disk.Identity.Size = Bytes.zero then [ ZeroSize ] else []
                 fun disk -> if isPenDrive disk then [] else [ NotPenDrive ]
             ]
 

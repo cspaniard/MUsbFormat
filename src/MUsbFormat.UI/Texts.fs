@@ -118,6 +118,7 @@ module Texts =
         | ProtectedMount path -> $"Contiene una ruta protegida montada: {path}."
         | WriteProtected -> "Está protegido contra escritura."
         | NoMedia -> "No hay medio disponible."
+        | ZeroSize -> "No se pudo leer el tamaño del disco."
         | NotPenDrive -> "No es un pen drive USB."
 
     let private forbiddenChar (c: char) : string =

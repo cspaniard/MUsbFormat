@@ -97,6 +97,7 @@ module TextsTests =
     let ``ineligible cubre el motivo de pen drive y la ruta protegida`` () =
         test <@ Texts.ineligible NotPenDrive = "No es un pen drive USB." @>
         test <@ Texts.ineligible (ProtectedMount "/boot") = "Contiene una ruta protegida montada: /boot." @>
+        test <@ Texts.ineligible ZeroSize = "No se pudo leer el tamaño del disco." @>
 
     [<Fact>]
     let ``labelError distingue caracteres y bytes`` () =

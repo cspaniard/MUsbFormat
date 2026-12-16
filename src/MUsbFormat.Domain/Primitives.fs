@@ -8,6 +8,7 @@ module BytesTypes =
     type Bytes = private Bytes of uint64
 
     module Bytes =
+        let zero: Bytes = Bytes 0UL
         let ofUInt64 (n: uint64) : Bytes = Bytes n
         let value (Bytes n) : uint64 = n
         let kib (n: uint64) = Bytes(n * 1024UL)

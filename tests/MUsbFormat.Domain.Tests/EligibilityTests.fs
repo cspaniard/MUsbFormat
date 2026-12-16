@@ -58,5 +58,13 @@ let ``Rechaza discos de sistema, de solo lectura y sin medio`` () =
     test <@ errors { usbStick with MediaAvailable = false } = [ NoMedia ] @>
 
 [<Fact>]
+let ``Rechaza discos sin tamaño legible`` () =
+    test <@ errors (withSize Bytes.zero usbStick) = [ ZeroSize ] @>
+
+[<Fact>]
+let ``Sin medio y sin tamaño se rechazan en el orden de las reglas`` () =
+    test <@ errors (withSize Bytes.zero { usbStick with MediaAvailable = false }) = [ NoMedia; ZeroSize ] @>
+
+[<Fact>]
 let ``Un disco interno no extraíble no es externo, pero un USB no extraíble sí`` () =
     test <@ errors { usbStick with Bus = Usb; Removable = false } = [ Ineligible.NotPenDrive ] @>
