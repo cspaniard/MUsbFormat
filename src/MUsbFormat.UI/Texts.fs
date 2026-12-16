@@ -248,7 +248,7 @@ module Texts =
         let labelText = FormatRequest.getLabel request |> Label.text
 
         [ $"Sistema de archivos: {fsName (FormatRequest.getFileSystem request)}"
-          (match FormatRequest.layout request with
+          (match FormatRequest.getLayout request with
            | SingleFilesystem -> "Sin tabla de particiones"
            | PartitionTable table -> $"Tabla de particiones: {tableName table}")
           (if labelText = "" then "Sin etiqueta" else $"Etiqueta: {labelText}")

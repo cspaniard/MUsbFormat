@@ -45,7 +45,7 @@ module PlanTypes =
             let eraseMode = FormatRequest.getEraseMode req
 
             let head, tail =
-                match FormatRequest.layout req with
+                match FormatRequest.getLayout req with
                 | SingleFilesystem -> FormatWhole (disk.Block, fsKind, label, eraseMode), []
                 | PartitionTable t ->
                     CreateTable(disk.Block, t, eraseMode), [ CreatePartitionAndFormat(disk.Block, t, fsKind, label) ]

@@ -78,5 +78,5 @@ module RequestTypes =
         let getTarget (r: FormatRequest) : FormattableDisk = r.Target
         let getFileSystem (r: FormatRequest) : FsKind = r.Filesystem
         let getLabel (r: FormatRequest) : Label = r.VolumeLabel
-        let layout (r: FormatRequest) : Layout = r.Layout
+        let getLayout (r: FormatRequest) : Layout = r.Layout
         let getEraseMode (r: FormatRequest) : EraseMode = r.EraseMode
