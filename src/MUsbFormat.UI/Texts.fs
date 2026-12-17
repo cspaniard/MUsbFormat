@@ -193,6 +193,7 @@ module Texts =
         | AuthDismissed -> "Se canceló la autenticación."
         | DeviceBusy -> "El dispositivo está ocupado. Cierra los programas que lo usen e inténtalo de nuevo."
         | DeviceGone -> "El dispositivo desapareció durante la operación."
+        | InvalidObjectPath path -> $"Ruta de objeto no válida: {path}"
         | Failed _ -> "No se pudo completar la operación."
         | Cancelled -> "La operación se canceló."
 
@@ -200,6 +201,7 @@ module Texts =
     let stepErrorDetail (error: StepError) : string option =
         match error with
         | Failed message -> Some message
+        | InvalidObjectPath path -> Some path
         | _ -> None
 
     let formatError (error: FormatError) : string =

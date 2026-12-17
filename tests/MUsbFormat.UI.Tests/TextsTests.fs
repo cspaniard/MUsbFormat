@@ -134,11 +134,16 @@ module TextsTests =
         test <@ Texts.formatError error = $"Falló «Desmontar volúmenes»: {Texts.stepError DeviceBusy}" @>
 
     [<Fact>]
-    let ``el detalle tecnico solo existe para Failed`` () =
+    let ``el detalle tecnico existe para Failed e InvalidObjectPath`` () =
         let unmount = Unmount (blockId "/b/sda1")
         test <@ Texts.formatErrorDetail (StepFailed (unmount, Failed "boom")) = Some "boom" @>
+        test <@ Texts.formatErrorDetail (StepFailed (unmount, InvalidObjectPath "sda")) = Some "sda" @>
         test <@ Texts.formatErrorDetail (StepFailed (unmount, DeviceBusy)) = None @>
         test <@ Texts.formatErrorDetail (Stale DiskGone) = None @>
+
+    [<Fact>]
+    let ``invalidObjectPath muestra la ruta`` () =
+        test <@ Texts.stepError (InvalidObjectPath "sda") = "Ruta de objeto no válida: sda" @>
 
     [<Fact>]
     let ``percent con coma y recorte`` () =

@@ -171,7 +171,7 @@ module UDisksCalls =
         if isValidObjectPath jobPath then
             invoke connection [ alreadyCancelled ] (fun () -> cancelMessage connection jobPath)
         else
-            async { return Error (StepError.Failed $"Ruta de objeto invalida: %s{jobPath}") }
+            async { return Error (StepError.InvalidObjectPath jobPath) }
 
     let execute (connection: DBusConnection) (step: Step) : Async<Result<unit, StepError>> =
 
@@ -180,7 +180,7 @@ module UDisksCalls =
         if isValidObjectPath path then
             run connection step
         else
-            async { return Error (StepError.Failed $"Ruta de objeto invalida: %s{path}") }
+            async { return Error (StepError.InvalidObjectPath path) }
 
 type UDisksClient(connection: DBusConnection) =
     interface IUDisksClient with

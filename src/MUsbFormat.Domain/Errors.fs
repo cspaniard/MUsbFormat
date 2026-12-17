@@ -6,6 +6,7 @@ type StepError =
     | DeviceBusy
     | DeviceGone
     | Cancelled
+    | InvalidObjectPath of path: string
     | Failed of message: string
 
 type FormatError =
