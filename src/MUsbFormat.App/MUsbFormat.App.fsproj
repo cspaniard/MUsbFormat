@@ -7,7 +7,6 @@
     <ItemGroup>
         <Compile Include="Interpreter.fs"/>            <!-- Effect -> Cmd<Msg> -->
         <Compile Include="Subscriptions.fs"/>
-        <Compile Include="DebugView.fs"/>
         <Compile Include="MainWindow.fs"/>             <!-- HostWindow + programa Elmish -->
         <Compile Include="App.fs"/>                    <!-- Application: tema y arranque -->
         <Compile Include="Main.fs"/>                   <!-- main: cliente real + AppBuilder -->
