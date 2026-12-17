@@ -18,8 +18,7 @@ module Jobs =
     let private partitionIface = "org.freedesktop.UDisks2.Partition"
     let private jobsPrefix = "/org/freedesktop/UDisks2/jobs/"
 
-    let private jobProp (name: string) (ifaces: RawInterfaces) : RawValue option =
-        ifaces |> Map.tryFind jobIface |> Option.bind (Map.tryFind name)
+    let private jobProp: string -> RawInterfaces -> RawValue option = Decode.getProperty jobIface
 
     /// Acepta RObjectPath y RString por si el decodificador de ao no es el esperado.
     let private objectPaths (value: RawValue option) : string list =
@@ -41,14 +40,8 @@ module Jobs =
 
     let private toInfo (path: string) (ifaces: RawInterfaces) : JobInfo =
         { JobPath = path
-          JobOperation =
-            match jobProp "Operation" ifaces with
-            | Some (RString name) -> name
-            | _ -> ""
-          JobCancelable =
-            (match jobProp "Cancelable" ifaces with
-             | Some (RBool value) -> value
-             | _ -> false)
+          JobOperation = Decode.asString (jobProp "Operation" ifaces) |> Option.defaultValue ""
+          JobCancelable = Decode.asBool (jobProp "Cancelable" ifaces) |> Option.defaultValue false
           JobFraction = fraction ifaces
           JobEndsAtMicros = positive (jobProp "ExpectedEndTime" ifaces)
           JobBytesPerSecond = positive (jobProp "Rate" ifaces) }

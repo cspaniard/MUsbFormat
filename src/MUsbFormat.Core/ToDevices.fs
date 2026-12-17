@@ -30,69 +30,6 @@ module ToDevices =
     let [<Literal>] private managerInterface = "org.freedesktop.UDisks2.Manager"
     let [<Literal>] private managerPath = "/org/freedesktop/UDisks2/Manager"
 
-    /// Decodificacion tolerante: nunca lanza, lo que no encaja es None o lista vacia.
-    module private Decode =
-
-        let getProperty (interfaceName: string) (propertyName: string) (rawInterfaces: RawInterfaces) : RawValue option =
-
-            rawInterfaces
-            |> Map.tryFind interfaceName
-            |> Option.bind (Map.tryFind propertyName)
-
-        let asString (rawValueOption: RawValue option) : string option =
-
-            match rawValueOption with
-            | Some (RString s) -> Some s
-            | _ -> None
-
-        let asBool (rawValueOption: RawValue option) : bool option =
-
-            match rawValueOption with
-            | Some (RBool b) -> Some b
-            | _ -> None
-
-        let asInt32 (rawValueOption: RawValue option) : int option =
-
-            match rawValueOption with
-            | Some (RInt32 n) -> Some n
-            | _ -> None
-
-        let asUInt64 (rawValueOption: RawValue option) : uint64 option =
-
-            match rawValueOption with
-            | Some (RUInt64 n) -> Some n
-            | Some (RUInt32 n) -> Some (uint64 n)
-            | Some (RUInt16 n) -> Some (uint64 n)
-            | Some (RByte n) -> Some (uint64 n)
-            | Some (RInt64 n) when n >= 0L -> Some (uint64 n)
-            | Some (RInt32 n) when n >= 0 -> Some (uint64 n)
-            | _ -> None
-
-        let asObjectPath (rawValueOption: RawValue option) : string option =
-
-            match rawValueOption with
-            | Some (RObjectPath p) -> Some p
-            | _ -> None
-
-        let asStrings (rawValueOption: RawValue option) : string list =
-
-            match rawValueOption with
-            | Some (RArray items) ->
-                items |> List.choose (function RString s -> Some s | _ -> None)
-            | _ -> []
-
-        /// aay: un elemento por punto de montaje, con recorte defensivo del nulo final.
-        let asMountPoints (rawValueOption: RawValue option) : string list =
-
-            match rawValueOption with
-            | Some (RArray rawValues) ->
-                rawValues
-                |> List.choose (function
-                    | RBytes bytes -> Some ((System.Text.Encoding.UTF8.GetString bytes).TrimEnd('\u0000'))
-                    | _ -> None)
-                |> List.filter (fun s -> s <> "")
-            | _ -> []
-
     let private fsTypeOf (idType: string) (idUsage: string) (idVersion: string) : FsType =
 
         match idType, idVersion with
