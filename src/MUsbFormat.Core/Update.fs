@@ -4,6 +4,30 @@ open MUsbFormat.Domain
 
 module Update =
 
+    // —— Matchers totales sobre Phase: único sitio donde el compilador
+    // avisa si se añade una fase nueva. ——
+
+    let private isIdle (phase: Phase) : bool =
+        match phase with
+        | Idle -> true
+        | Confirming _ | Running _ | Finished _ | Phase.Failed _ -> false
+
+    let private confirmingPlan (phase: Phase) : Plan option =
+        match phase with
+        | Confirming plan -> Some plan
+        | Idle | Running _ | Finished _ | Phase.Failed _ -> None
+
+    let private runningState (phase: Phase) : RunState option =
+        match phase with
+        | Running run -> Some run
+        | Idle | Confirming _ | Finished _ | Phase.Failed _ -> None
+
+    /// Dismiss solo cierra avisos finales.
+    let private canDismiss (phase: Phase) : bool =
+        match phase with
+        | Finished _ | Phase.Failed _ -> true
+        | Idle | Confirming _ | Running _ -> false
+
     let private onChange (change: DbusChange) (model: Model) : Model =
         match model.RawObjects with
         | None -> { model with PendingChanges = change :: model.PendingChanges }
@@ -24,10 +48,10 @@ module Update =
     /// Solo se edita en Idle. Cualquier edicion limpia el rechazo anterior.
     let private whenIdle (edit: Model -> Model) (model: Model) : Model * Effect list =
 
-        match model.Phase with
-        | Idle -> { edit model with Rejection = None }, []
-
-        | Confirming _ | Running _ | Finished _ | Phase.Failed _ -> model, []
+        if isIdle model.Phase then
+            { edit model with Rejection = None }, []
+        else
+            model, []
 
     let private planFor (snapshot: DeviceSnapshot) (selected: BlockId) (form: FormState) : Result<Plan, FormatError> =
 
@@ -44,19 +68,19 @@ module Update =
 
     let private requestConfirm (model: Model) : Model * Effect list =
 
-        match model.Phase, Model.snapshot model, Model.effectiveSelection model with
-        | Idle, Some snapshot, Some selected ->
+        match isIdle model.Phase, Model.snapshot model, Model.effectiveSelection model with
+        | true, Some snapshot, Some selected ->
             match planFor snapshot selected model.Form with
             | Ok plan -> { model with Phase = Confirming plan; Rejection = None }, []
             | Error problem -> { model with Rejection = Some problem }, []
 
-        | Idle, _, _ | Confirming _, _, _ | Running _, _, _ | Finished _, _, _ | Phase.Failed _, _, _ -> model, []
+        | _ -> model, []
 
     /// Revalida contra el Raw mas reciente justo antes del primer paso.
     let private confirmStart (model: Model) : Model * Effect list =
 
-        match model.Phase with
-        | Confirming plan ->
+        match confirmingPlan model.Phase with
+        | Some plan ->
             let diskList =
                 Model.snapshot model |> Option.map _.Disks |> Option.defaultValue []
 
@@ -71,7 +95,7 @@ module Update =
                 let failure = { FailPlan = plan; Reason = Stale why; Completed = [] }
                 { model with Phase = Phase.Failed failure }, []
 
-        | Idle | Running _ | Finished _ | Phase.Failed _ -> model, []
+        | None -> model, []
 
     let private advance (runState: RunState) (model: Model) : Model * Effect list =
 
@@ -90,43 +114,43 @@ module Update =
     /// El avance no consulta Raw (ver el orden no determinista de job y propiedades).
     let private stepFinished (step: Step) (outcome: Result<unit, StepError>) (model: Model) : Model * Effect list =
 
-        match model.Phase, outcome with
-        | Running run, Ok () when run.CurrentStep = step -> advance run model
-        | Running run, Error err when run.CurrentStep = step ->
+        match runningState model.Phase, outcome with
+        | Some run, Ok () when run.CurrentStep = step -> advance run model
+        | Some run, Error err when run.CurrentStep = step ->
             let failure = { FailPlan = run.RunPlan; Reason = StepFailed (step, err); Completed = run.Done }
             { model with Phase = Phase.Failed failure }, []
 
-        | Idle, _ | Confirming _, _ | Running _, _ | Finished _, _ | Phase.Failed _, _ -> model, []
+        | _ -> model, []
 
     /// Si el pen elegido a mano desaparece, se olvida la eleccion. Solo en Idle.
     let private reconcileSelection (model: Model) : Model =
 
-        match model.Phase, model.RawObjects, model.Selection with
-        | Idle, Some _, Some id when not (Model.penDrives model |> List.exists (fun disk -> disk.Block = id)) ->
+        match isIdle model.Phase, model.RawObjects, model.Selection with
+        | true, Some _, Some id when not (Model.penDrives model |> List.exists (fun disk -> disk.Block = id)) ->
             { model with Selection = None }
 
-        | Idle, _, _ | Confirming _, _, _ | Running _, _, _ | Finished _, _, _ | Phase.Failed _, _, _ -> model
+        | _ -> model
 
     /// Cancela el job en curso, solo si es cancelable y aun no se pidio.
     let private cancelRun (model: Model) : Model * Effect list =
 
-        match model.Phase, model.RawObjects with
-        | Running runState, Some objects when not runState.Cancelling ->
+        match runningState model.Phase, model.RawObjects with
+        | Some runState, Some objects when not runState.Cancelling ->
             match Jobs.latest (Plan.target runState.RunPlan).Block objects with
             | Some job when job.JobCancelable ->
                 { model with Phase = Running { runState with Cancelling = true } }, [ CancelJob job.JobPath ]
             | _ -> model, []
 
-        | Idle, _ | Running _, _ | Confirming _, _ | Finished _, _ | Phase.Failed _, _ -> model, []
+        | _ -> model, []
 
     /// Si la peticion de cancelar falla, se permite reintentar. Si va bien, el resultado
     /// real llega como StepFinished con Cancelled.
     let private cancelRequested (outcome: Result<unit, StepError>) (model: Model) : Model * Effect list =
 
-        match model.Phase, outcome with
-        | Running run, Error _ -> { model with Phase = Running { run with Cancelling = false } }, []
+        match runningState model.Phase, outcome with
+        | Some run, Error _ -> { model with Phase = Running { run with Cancelling = false } }, []
 
-        | Idle, _ | Confirming _, _ | Running _, _ | Finished _, _ | Phase.Failed _, _ -> model, []
+        | _ -> model, []
 
     let private step (msg: Msg) (model: Model) : Model * Effect list =
 
@@ -151,15 +175,16 @@ module Update =
         | ConfirmStart -> confirmStart model
         | StepFinished (step, outcome) -> stepFinished step outcome model
         | CancelConfirm ->
-            match model.Phase with
-            | Confirming _ -> { model with Phase = Idle }, []
-            | Idle | Running _ | Finished _ | Phase.Failed _ -> model, []
+            match confirmingPlan model.Phase with
+            | Some _ -> { model with Phase = Idle }, []
+            | None -> model, []
         | CancelRun -> cancelRun model
         | CancelRequested outcome -> cancelRequested outcome model
         | Dismiss ->
-            match model.Phase with
-            | Finished _ | Phase.Failed _ -> { model with Phase = Idle; Rejection = None }, []
-            | Idle | Confirming _ | Running _ -> model, []
+            if canDismiss model.Phase then
+                { model with Phase = Idle; Rejection = None }, []
+            else
+                model, []
 
     let update (msg: Msg) (model: Model) : Model * Effect list =
         let newModel, effectList = step msg model
