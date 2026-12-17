@@ -18,12 +18,9 @@ module View =
 
     // Desfase local en el instante dado (no lee el reloj; evita desbordar con valores absurdos).
     let private offsetAt (micros: uint64) : TimeSpan =
-        let millis = micros / 1000UL
-
-        if millis > 253402300799999UL then
-            TimeSpan.Zero
-        else
-            TimeZoneInfo.Local.GetUtcOffset (DateTimeOffset.FromUnixTimeMilliseconds (int64 millis))
+        match Texts.microsToInstantOption micros with
+        | None -> TimeSpan.Zero
+        | Some instant -> TimeZoneInfo.Local.GetUtcOffset instant
 
     let private bullets (lines: string list) : IView list =
         lines |> List.map (fun line -> Components.body ("• " + line))

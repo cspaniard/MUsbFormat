@@ -162,6 +162,12 @@ module TextsTests =
         test <@ Texts.endsAt System.TimeSpan.Zero System.UInt64.MaxValue = None @>
 
     [<Fact>]
+    let ``microsToInstantOption rechaza los valores fuera del rango representable`` () =
+        test <@ Texts.microsToInstantOption 0UL = Some System.DateTimeOffset.UnixEpoch @>
+        test <@ Texts.microsToInstantOption 253402300800000000UL = None @>
+        test <@ Texts.microsToInstantOption System.UInt64.MaxValue = None @>
+
+    [<Fact>]
     let ``readError muestra el detalle tecnico aparte`` () =
         let error = MUsbFormat.Core.Unavailable "boom"
         test <@ Texts.readErrorDetail error = Some "boom" @>

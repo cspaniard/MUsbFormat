@@ -142,14 +142,23 @@ module Texts =
 
     let rate (bytesPerSecond: uint64) : string = size (Bytes.ofUInt64 bytesPerSecond) + "/s"
 
-    /// Hora local de fin a partir de ExpectedEndTime (microsegundos desde epoch).
-    /// El desfase se pasa de fuera para que sea puro y testeable.
-    let endsAt (utcOffset: TimeSpan) (micros: uint64) : string option =
+    /// Microsegundos desde epoch → DateTimeOffset, o None si excede el rango
+    /// representable (253402300799999UL ms = 9999-12-31T23:59:59.999Z).
+    let microsToInstantOption (micros: uint64) : DateTimeOffset option =
         let millis = micros / 1000UL
+
         if millis > 253402300799999UL then
             None
         else
-            let moment = DateTimeOffset.FromUnixTimeMilliseconds(int64 millis).ToOffset utcOffset
+            Some (DateTimeOffset.FromUnixTimeMilliseconds(int64 millis))
+
+    /// Hora local de fin a partir de ExpectedEndTime (microsegundos desde epoch).
+    /// El desfase se pasa de fuera para que sea puro y testeable.
+    let endsAt (utcOffset: TimeSpan) (micros: uint64) : string option =
+        match microsToInstantOption micros with
+        | None -> None
+        | Some instant ->
+            let moment = instant.ToOffset utcOffset
             Some (moment.ToString ("dd/MM HH:mm", CultureInfo.InvariantCulture))
 
     let labelError (error: LabelError) : string =
