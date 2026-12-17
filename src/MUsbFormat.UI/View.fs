@@ -30,7 +30,7 @@ module View =
         | None -> []
         | Some error ->
             let detail =
-                match Texts.readErrorDetail error with
+                match Texts.readErrorDetailOption error with
                 | Some text -> [ Components.detailBox text ]
                 | None -> []
 
@@ -135,7 +135,7 @@ module View =
             | Some problem ->
                 List.concat [
                     [ Components.errorText (Texts.formatError problem) ]
-                    (match Texts.formatErrorDetail problem with
+                    (match Texts.formatErrorDetailOption problem with
                      | Some text -> [ Components.detailBox text ]
                      | None -> [])
                 ]
@@ -241,7 +241,7 @@ module View =
                                   then Texts.Captions.cancelledTitle
                                   else Texts.Captions.failedTitle)
               Components.errorText (Texts.formatError failure.Reason) ]
-            (match Texts.formatErrorDetail failure.Reason with
+            (match Texts.formatErrorDetailOption failure.Reason with
              | Some text -> [ Components.caption Texts.Captions.technicalDetail; Components.detailBox text ]
              | None -> [])
             [ Components.body (Texts.failureNote failure.Reason) ]

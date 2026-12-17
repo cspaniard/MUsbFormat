@@ -131,7 +131,7 @@ module Texts =
         | MUsbFormat.Core.Unavailable _ ->
             "No se pudo comunicar con el servicio de discos (UDisks2). Comprueba que está en ejecución."
 
-    let readErrorDetail (error: MUsbFormat.Core.ReadError) : string option =
+    let readErrorDetailOption (error: MUsbFormat.Core.ReadError) : string option =
         match error with
         | MUsbFormat.Core.Unavailable message -> Some message
 
@@ -207,7 +207,7 @@ module Texts =
         | Cancelled -> "La operación se canceló."
 
     /// Mensaje tecnico crudo, para un detalle desplegable.
-    let stepErrorDetail (error: StepError) : string option =
+    let stepErrorDetailOption (error: StepError) : string option =
         match error with
         | Failed message -> Some message
         | InvalidObjectPath path -> Some path
@@ -221,9 +221,9 @@ module Texts =
         | StepFailed (_, Cancelled) -> "Formateo cancelado."
         | StepFailed (failed, reason) -> $"Falló «{step failed}»: {stepError reason}"
 
-    let formatErrorDetail (error: FormatError) : string option =
+    let formatErrorDetailOption (error: FormatError) : string option =
         match error with
-        | StepFailed (_, reason) -> stepErrorDetail reason
+        | StepFailed (_, reason) -> stepErrorDetailOption reason
         | _ -> None
 
     let penOption (disk: Disk) (problems: Ineligible list) : string =
