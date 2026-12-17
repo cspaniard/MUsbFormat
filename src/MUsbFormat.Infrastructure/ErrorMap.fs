@@ -32,7 +32,7 @@ module ErrorMap =
         | other -> other
 
     /// Nombre del error D-Bus si la excepcion es una respuesta de error.
-    let errorName (ex: exn) : string option =
+    let errorNameOption (ex: exn) : string option =
         match unwrap ex with
         | :? DBusErrorReplyException as reply -> Option.ofObj reply.ErrorName
         | _ -> None

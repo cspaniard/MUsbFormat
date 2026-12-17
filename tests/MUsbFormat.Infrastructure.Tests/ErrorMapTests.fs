@@ -36,17 +36,17 @@ let ``una respuesta de error D-Bus se mapea desde la excepcion`` () =
     // SIN CONFIRMAR: el orden de parametros (nombre, mensaje) del constructor.
     let ex = DBusErrorReplyException(udisks "DeviceBusy", "ocupado")
     test <@ ErrorMap.ofException ex = DeviceBusy @>
-    test <@ ErrorMap.errorName ex = Some (udisks "DeviceBusy") @>
+    test <@ ErrorMap.errorNameOption ex = Some (udisks "DeviceBusy") @>
 
 [<Fact>]
 let ``una excepcion dentro de AggregateException se desenvuelve`` () =
     let ex = AggregateException(DBusErrorReplyException(udisks "NotMounted", ""))
-    test <@ ErrorMap.errorName ex = Some (udisks "NotMounted") @>
+    test <@ ErrorMap.errorNameOption ex = Some (udisks "NotMounted") @>
 
 [<Fact>]
 let ``una excepcion cualquiera es Failed con su mensaje`` () =
     test <@ ErrorMap.ofException (InvalidOperationException "x") = StepError.Failed "x" @>
-    test <@ ErrorMap.errorName (InvalidOperationException "x") = None @>
+    test <@ ErrorMap.errorNameOption (InvalidOperationException "x") = None @>
 
 [<Fact>]
 let ``Cancelled se mapea con el nombre real de UDisks`` () =

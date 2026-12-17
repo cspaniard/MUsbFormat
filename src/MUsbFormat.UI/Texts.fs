@@ -154,7 +154,7 @@ module Texts =
 
     /// Hora local de fin a partir de ExpectedEndTime (microsegundos desde epoch).
     /// El desfase se pasa de fuera para que sea puro y testeable.
-    let endsAt (utcOffset: TimeSpan) (micros: uint64) : string option =
+    let endsAtOption (utcOffset: TimeSpan) (micros: uint64) : string option =
         match microsToInstantOption micros with
         | None -> None
         | Some instant ->

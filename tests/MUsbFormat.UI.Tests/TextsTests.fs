@@ -157,9 +157,9 @@ module TextsTests =
         test <@ Texts.rate 15333703UL = "14,6 MiB/s" @>
 
     [<Fact>]
-    let ``endsAt convierte el ExpectedEndTime real a hora local`` () =
-        test <@ Texts.endsAt (System.TimeSpan.FromHours 1.0) 1796490964438659UL = Some "05/12 18:16" @>
-        test <@ Texts.endsAt System.TimeSpan.Zero System.UInt64.MaxValue = None @>
+    let ``endsAtOption convierte el ExpectedEndTime real a hora local`` () =
+        test <@ Texts.endsAtOption (System.TimeSpan.FromHours 1.0) 1796490964438659UL = Some "05/12 18:16" @>
+        test <@ Texts.endsAtOption System.TimeSpan.Zero System.UInt64.MaxValue = None @>
 
     [<Fact>]
     let ``microsToInstantOption rechaza los valores fuera del rango representable`` () =

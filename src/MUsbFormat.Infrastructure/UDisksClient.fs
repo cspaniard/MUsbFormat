@@ -116,7 +116,7 @@ module UDisksCalls =
                 do! connection.CallMethodAsync(build ()) |> Async.AwaitTask
                 return Ok ()
             with ex ->
-                match ErrorMap.errorName ex with
+                match ErrorMap.errorNameOption ex with
                 | Some error when toleratedErrors |> List.contains error -> return Ok ()
                 | _ -> return Error (ErrorMap.ofException ex)
         }

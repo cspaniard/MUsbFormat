@@ -198,7 +198,7 @@ module View =
                  |> Option.toList)
                 (job
                  |> Option.bind (fun (info: JobInfo) -> info.JobEndsAtMicros)
-                 |> Option.bind (fun micros -> Texts.endsAt (offsetAt micros) micros)
+                 |> Option.bind (fun micros -> Texts.endsAtOption (offsetAt micros) micros)
                  |> Option.map (fun text -> "Fin estimado: " + text)
                  |> Option.toList)
             ]
